@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Snake — Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="hud">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>SNAKE</h1>
+      </div>
+
+      <div class="stats" aria-live="polite">
+        <div class="stat">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="score">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">BEST</span>
+          <span class="stat-value" id="best-score">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">LEVEL</span>
+          <span class="stat-value" id="level">1</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="icon-btn" id="sound-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle sound" aria-pressed="true">
+          <svg id="sound-on-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-off-icon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" id="pause-btn" type="button" title="Pause / Resume (Space or P)" aria-label="Pause game" disabled>
+          <svg id="pause-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <svg id="play-icon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="board-shell" id="board-shell" aria-label="Snake game board">
+      <div class="board-wrap">
+        <canvas id="game-canvas" width="600" height="600"></canvas>
+
+        <!-- Start Overlay -->
+        <div class="overlay" id="start-overlay">
+          <div class="panel">
+            <p class="eyebrow">CLASSIC ARCADE</p>
+            <h2>Ready to play?</h2>
+
+            <div class="option-group">
+              <span class="option-label">Speed</span>
+              <div class="segmented" role="group" aria-label="Speed">
+                <button type="button" class="seg-btn" data-speed="slow">Slow</button>
+                <button type="button" class="seg-btn active" data-speed="normal">Normal</button>
+                <button type="button" class="seg-btn" data-speed="fast">Fast</button>
+              </div>
+            </div>
+
+            <div class="option-group">
+              <span class="option-label">Borders</span>
+              <div class="segmented" role="group" aria-label="Borders">
+                <button type="button" class="seg-btn active" data-border="walls">Walls</button>
+                <button type="button" class="seg-btn" data-border="wrap">Wrap</button>
+              </div>
+            </div>
+
+            <button class="primary-btn" id="start-btn" type="button">Start Game</button>
+            <p class="hint">Use <kbd>Arrow</kbd> or <kbd>WASD</kbd> keys &middot; <kbd>Space</kbd> to pause</p>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay hidden" id="pause-overlay">
+          <div class="panel">
+            <p class="eyebrow">PAUSED</p>
+            <h2>Take a breath</h2>
+            <div class="btn-row">
+              <button class="primary-btn" id="resume-btn" type="button">Resume</button>
+              <button class="ghost-btn" id="pause-restart-btn" type="button">Restart</button>
+            </div>
+            <p class="hint">Press <kbd>Space</kbd> or <kbd>P</kbd> to continue</p>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay hidden" id="gameover-overlay">
+          <div class="panel">
+            <p class="eyebrow danger" id="gameover-reason">WALL COLLISION</p>
+            <h2>Game Over</h2>
+            <div class="summary-scores">
+              <div>
+                <span class="stat-label">SCORE</span>
+                <strong id="final-score">0</strong>
+              </div>
+              <div>
+                <span class="stat-label">BEST</span>
+                <strong id="final-best">0</strong>
+              </div>
+            </div>
+            <p class="new-best hidden" id="new-best-badge">New High Score!</p>
+            <div class="btn-row">
+              <button class="primary-btn" id="restart-btn" type="button">Play Again</button>
+              <button class="ghost-btn" id="menu-btn" type="button">Settings</button>
+            </div>
+            <p class="hint">Press <kbd>Enter</kbd> or <kbd>Space</kbd> to restart</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bonus-bar" aria-hidden="true">
+        <div class="bonus-bar-fill" id="bonus-bar-fill"></div>
+      </div>
+    </section>
+
+    <footer class="controls-footer">
+      <div class="dpad" aria-label="Touch controls">
+        <button class="dpad-btn up" data-dir="up" type="button" aria-label="Move up">&#9650;</button>
+        <button class="dpad-btn left" data-dir="left" type="button" aria-label="Move left">&#9664;</button>
+        <button class="dpad-btn right" data-dir="right" type="button" aria-label="Move right">&#9654;</button>
+        <button class="dpad-btn down" data-dir="down" type="button" aria-label="Move down">&#9660;</button>
+      </div>
+      <p class="desktop-hint">
+        <kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move
+        &nbsp;&middot;&nbsp;
+        <kbd>Space</kbd> Pause
+        &nbsp;&middot;&nbsp;
+        <kbd>M</kbd> Sound
+      </p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
